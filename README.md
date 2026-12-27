@@ -26,7 +26,8 @@ Econometrics is often taught as black-box commands. This lab opens the box: deri
 ## Quick start
 ```bash
 python examples/01_ols_wage_equation.py
-python -m pytest tests/ -q   # or: python tests/run_tests.py
+python tests/run_tests.py
+python replication/card1995/replicate.py
 ```
 
 ## Formulas
@@ -35,13 +36,15 @@ HC1 robust variance:  V = (n/(n-k)) (X′X)⁻¹ (Σ xᵢxᵢ′eᵢ²) (X′X)�
 2SLS: β̂ = (X′P_Z X)⁻¹ X′P_Z y,  P_Z = Z(Z′Z)⁻¹Z′
 DiD:  δ = (ȳ_treat,post − ȳ_treat,pre) − (ȳ_control,post − ȳ_control,pre)
 
-## clear methods and checkss
+## Methods and checks
 - CI on Python 3.10–3.12 (GitHub Actions), `pyproject.toml` packaging, `CITATION.cff`, changelog, code of conduct, security policy, issue templates
-- Methods and identifying assumptions: `docs/METHODS.md and docs/ADVANCED.md`
+- Methods and identifying assumptions: `docs/METHODS.md` and `docs/ADVANCED.md`
+
+## Real-data replication
+- Card (1995) returns to schooling (`replication/card1995/`) — OLS 0.074, IV 0.132, n = 3,010
 
 ## Roadmap
-- Probit and clustered standard errors
-- Replication packs for published papers with public data
+- More replication packs for published papers with public data
 - LaTeX-ready tables (Overleaf)
 
 ## Contributing
