@@ -55,5 +55,13 @@ DiD:  δ = (ȳ_treat,post − ȳ_treat,pre) − (ȳ_control,post − ȳ_control,
 ## Contributing
 See CONTRIBUTING.md. Issues, replications and translations welcome.
 
+## Riepilogo in italiano
+Econometria aperta e riproducibile per studenti e ricercatori: ogni stimatore è presentato dai principi primi con formula, codice Python e Stata, esempio simulato e verifica tramite test.
+
+- **Obiettivo:** rendere trasparenti i modelli econometrici invece di usarli come "scatole nere", con attenzione alle ipotesi identificative (`docs/METHODS.md` e `docs/ADVANCED.md`).
+- **Contenuti principali:** OLS (con errori standard classici e robusti HC1), 2SLS / IV (variabili strumentali con statistica F del primo stadio), Difference-in-Differences (DiD 2×2), effetti fissi per dati panel (`within`), Sharp RDD, Logit/Probit (massima verosimiglianza), errori standard clustered, test ADF e VAR(1), controllo sintetico e PSM, GMM, MCMC bayesiano, filtro di Kalman, regressione quantile, Double ML, panel dinamico (Arellano-Bond), bootstrap e Monte Carlo.
+- **Replica su dati reali:** Card (1995) sui rendimenti dell'istruzione (`replication/card1995/`, n = 3.010, OLS 0,074, IV 0,132).
+- **Avvio rapido:** eseguire `python examples/01_ols_wage_equation.py`, `python tests/run_tests.py` e `python replication/card1995/replicate.py`.
+
 ## License
 MIT — see LICENSE.
