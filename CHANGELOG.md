@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Make binary-response MLEs invariant to predictor units; distinguish collinearity, separation and nonconvergence, with regression tests.
 - Fix simplex-constrained synthetic-control weights and improve numerical stability.
 - Align unemployment with the current inflation quarter in the US macro Phillips curve.
 - Correct HC1 finite-sample degrees of freedom for absorbed panel unit effects.

@@ -1,23 +1,42 @@
-"""Probit MLE (Newton-Raphson): P(y=1)=Phi(x'b)."""
+"""Probit MLE (Fisher scoring): P(y=1)=Phi(x'b)."""
 import math
-from .ols import _mat_inv
-def _phi(z): return math.exp(-z*z/2)/math.sqrt(2*math.pi)
-def _Phi(z): return 0.5*(1+math.erf(z/math.sqrt(2)))
-def probit(X,y,iters=50):
-    k=len(X[0]); b=[0.0]*k; H=[[0.0]*k for _ in range(k)]
-    for _ in range(iters):
-        g=[0.0]*k; H=[[0.0]*k for _ in range(k)]
-        for row,yy in zip(X,y):
-            z=sum(row[j]*b[j] for j in range(k)); p=min(max(_Phi(z),1e-10),1-1e-10); ph=_phi(z)
-            lam=ph*(yy-p)/(p*(1-p)); w=ph*ph/(p*(1-p))
-            for i in range(k):
-                g[i]+=row[i]*lam
-                for j in range(k): H[i][j]+=row[i]*row[j]*w
-        try: Hi=_mat_inv(H)
-        except ZeroDivisionError: raise ValueError("perfect separation: a linear combination of X predicts y exactly, so the probit MLE does not exist (coefficients diverge)")
-        d=[sum(Hi[i][j]*g[j] for j in range(k)) for i in range(k)]
-        b=[b[i]+d[i] for i in range(k)]
-        if max(abs(v) for v in b)>50: raise ValueError("perfect separation: a linear combination of X predicts y exactly, so the probit MLE does not exist (coefficients diverge)")
-        if max(abs(v) for v in d)<1e-8: break
-    Hi=_mat_inv(H)
-    return {"beta":b,"se":[math.sqrt(Hi[i][i]) for i in range(k)],"n":len(y)}
+from ._binary import _fit_binary
+
+_LOG_ROOT_2PI = 0.5 * math.log(2 * math.pi)
+_ROOT_2 = math.sqrt(2.0)
+
+
+def _phi(z):
+    return math.exp(-0.5 * z * z - _LOG_ROOT_2PI)
+
+
+def _Phi(z):
+    return 0.5 * math.erfc(-z / _ROOT_2)
+
+
+def _logcdf(z):
+    # erfc avoids cancellation in the negative tail. Beyond its floating-
+    # point range, use the asymptotic normal-tail expansion.
+    if z >= -35:
+        return math.log(_Phi(z))
+    a = -z
+    inv2 = 1.0 / (a * a)
+    return (-0.5 * z * z - _LOG_ROOT_2PI - math.log(a)
+            + math.log1p(-inv2 + 3 * inv2**2 - 15 * inv2**3 + 105 * inv2**4))
+
+
+def _probit_observation(z, y):
+    signed = (2 * y - 1) * z
+    lp, lq = _logcdf(z), _logcdf(-z)
+    ll = lp if y else lq
+    logphi = -0.5 * z * z - _LOG_ROOT_2PI
+    # Use the inverse Mills ratio without subtracting probabilities from 1.
+    derivative = (2 * y - 1) * math.exp(logphi - ll)
+    weight = math.exp(2 * logphi - lp - lq)
+    return ll, derivative, weight
+
+
+def probit(X, y, iters=50):
+    """Unpenalized probit MLE; raises on separation, collinearity or nonconvergence."""
+    result = _fit_binary(X, y, iters, _probit_observation, "probit")
+    return {"beta": result["beta"], "se": result["se"], "n": result["n"]}

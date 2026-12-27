@@ -95,4 +95,43 @@ for _f in (logit,probit):
         raise AssertionError('separated data must raise')
     except ValueError as exc:
         assert 'perfect separation' in str(exc)
+# Binary-response MLEs must be invariant to the units of a predictor.
+# Both outcomes occur at each predictor value, so there is no separation.
+binary_y=[0,0,0,1,0,1,1,1]
+binary_X=[[1.,0.]]*4+[[1.,1.]]*4
+for binary_fit in (logit,probit):
+    baseline=binary_fit(binary_X,binary_y)
+    for scale in (1e-8,1e-4,1e8):
+        scaled=binary_fit([[row[0],scale*row[1]] for row in binary_X],binary_y)
+        assert math.isclose(scaled['beta'][0],baseline['beta'][0],rel_tol=1e-8,abs_tol=1e-8)
+        assert math.isclose(scaled['beta'][1]*scale,baseline['beta'][1],rel_tol=1e-8), scaled
+        assert math.isclose(scaled['se'][1]*scale,baseline['se'][1],rel_tol=1e-7), scaled
+        try:
+            binary_fit([[1.,scale*x] for x in (-2.,-1.,1.,2.)],[0,0,1,1])
+        except ValueError as exc:
+            assert 'separation' in str(exc)
+        else:
+            raise AssertionError('rescaled separated data must raise')
+    try:
+        # The third column duplicates the second, but outcomes overlap.
+        binary_fit([row+[row[1]] for row in binary_X],binary_y)
+    except ValueError as exc:
+        assert 'collinear' in str(exc) and 'separation' not in str(exc), exc
+    else:
+        raise AssertionError('rank-deficient data must raise a collinearity error')
+    try:
+        # Quasi-separation: outcomes overlap at x=0, but not elsewhere.
+        binary_fit([[1.,x] for x in (-1.,0.,0.,1.)],[0,0,1,1])
+    except ValueError as exc:
+        assert 'separation' in str(exc), exc
+    else:
+        raise AssertionError('quasi-separated data must not return a finite MLE')
+    try:
+        binary_fit(binary_X,binary_y,iters=1)
+    except ValueError as exc:
+        assert 'did not converge' in str(exc)
+    else:
+        raise AssertionError('an exhausted iteration budget must not imply convergence')
+assert math.isclose(logit(binary_X,binary_y)['beta'][1],2*math.log(3),rel_tol=1e-8)
+assert math.isclose(probit(binary_X,binary_y)['beta'][1],1.3489795003921634,rel_tol=1e-8)
 print("All tests passed:",r["beta"],d,iv["beta"],"first-stage F=",round(iv["first_stage_F"],1))

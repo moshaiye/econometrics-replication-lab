@@ -9,3 +9,7 @@ The within estimator removes one intercept for each of G units. With n observati
 ## Synthetic control
 
 Donor weights minimize mean squared pre-treatment prediction error subject to nonnegative weights summing to one. The solver uses Euclidean projection onto the simplex and a safely bounded gradient step after centering and rescaling the donor outcomes. The effect equals the treated post-treatment outcome minus the weighted donor post-treatment outcome. Inspect pre-treatment fit and the identifying assumptions before interpreting a causal effect.
+
+## Binary-response models
+
+Logit uses Newton-Raphson, and probit uses Fisher scoring. The fit normalizes design columns internally and transforms coefficient estimates and standard errors back to the original units. A rank-deficient design raises a collinearity error; complete or quasi-separation means the unpenalized maximum-likelihood estimate is not finite. The solver checks separating directions and fitted-index convergence rather than imposing a cutoff on the magnitude of the original coefficients. If estimation does not converge, no finite coefficient estimate is reported as a successful fit. Retain the intercept and inspect the design, overlap and model specification before interpreting results.
