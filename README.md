@@ -1,5 +1,10 @@
 # Econometrics Replication Lab
 
+[![CI](https://github.com/moshaiye/econometrics-replication-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/moshaiye/econometrics-replication-lab/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
+[![Release](https://img.shields.io/github/v/release/moshaiye/econometrics-replication-lab)](https://github.com/moshaiye/econometrics-replication-lab/releases)
+
 Open, reproducible econometrics for students and researchers — every estimator shown from first principles, with the formula, the code, and a worked replication.
 
 Maintained by Mohamed Abdullahi Shaiye, MSc Economic and Financial Sciences (LM-56 R), University of Palermo.
