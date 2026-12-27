@@ -15,3 +15,4 @@ jobs:
       - run: python examples/01_ols_wage_equation.py
       - run: python examples/02_panel_rdd_logit.py
       - run: python examples/03_professional.py
+      - run: python examples/04_advanced.py
