@@ -17,4 +17,4 @@ from .dynamic_panel import arellano_bond
 from .bootstrap import bootstrap_ols
 from .simulation import monte_carlo_t
 __all__=['ols','tsls','did_2x2','fixed_effects','rdd_sharp','logit','ols_cluster','probit','adf','var1','synthetic_control','psm_att','gmm_iv','bayes_ols_mh','kalman_local_level','quantile_regression','dml_plr','arellano_bond','bootstrap_ols','monte_carlo_t']
-__version__='0.4.0'
+__version__='0.4.1'
