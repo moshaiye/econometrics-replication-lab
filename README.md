@@ -1,60 +1,157 @@
 # Econometrics Replication Lab
 
 [![CI](https://github.com/moshaiye/econometrics-replication-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/moshaiye/econometrics-replication-lab/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/econometrics-replication-lab)](https://pypi.org/project/econometrics-replication-lab/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
 [![Release](https://img.shields.io/github/v/release/moshaiye/econometrics-replication-lab)](https://github.com/moshaiye/econometrics-replication-lab/releases)
 
-Open, reproducible econometrics for students and researchers — every estimator shown from first principles, with the formula, the code, and a worked replication.
+**Open, reproducible econometrics for students and researchers.** Explore estimators from first principles, see the assumptions behind them, and reproduce results using Python and Stata.
 
 Maintained by Mohamed Abdullahi Shaiye, MSc Economic and Financial Sciences (LM-56 R), University of Palermo.
 
-## Why this exists
-Econometrics is often taught as black-box commands. This lab opens the box: derive the estimator, implement it in Python and Stata, replicate it on public/simulated data, and check it with tests. Built for MSc students who use Stata and LaTeX and want to understand, not just run, a regression.
-
-## What's inside
-- **OLS from scratch** (`src/econlab/ols.py`) — coefficients, classical and HC1 robust standard errors, t-stats, R²
-- **2SLS / IV** (`src/econlab/iv.py`) — instrumental variables with first-stage F
-- **Difference-in-differences** (`src/econlab/did.py`) — 2x2 DiD estimator
-- **Panel fixed effects** (`src/econlab/panel.py`) — within estimator
-- **Sharp RDD** (`src/econlab/rdd.py`) — local-linear regression discontinuity
-- **Logit / Probit** (`src/econlab/logit.py`, `probit.py`) — maximum likelihood
-- **Cluster-robust SEs** (`src/econlab/cluster.py`)
-- **ADF unit-root test & VAR(1)** (`src/econlab/timeseries.py`)
-- **Synthetic control & PSM ATT** (`src/econlab/causal.py`)
-- **GMM, Bayesian MCMC, Kalman filter, quantile regression** (`gmm.py`, `bayes.py`, `kalman.py`, `quantile.py`)
-- **Double ML, dynamic panel (Arellano-Bond), bootstrap, Monte Carlo** (`dml.py`, `dynamic_panel.py`, `bootstrap.py`, `simulation.py`)
-- **Local projections (Jorda 2005)** with Newey-West HAC standard errors (`local_projection.py`)
-- **Stata equivalents** (`stata/`) — the same models as `.do` files
-- **Worked examples** (`examples/`) — simulated data with known true parameters, so you can verify recovery
-- **Tests** (`tests/`) — every estimator checked against known truth
+[Quick start](#quick-start) · [Methods](#whats-inside) · [Real-data replications](#real-data-replications) · [Contributing](#contributing)
 
 ## Quick start
+
+### 1. Install
+
+The Python package requires **Python 3.10 or later** and has no third-party runtime dependencies. You do not need to clone the repository to use its estimators.
+
+In a terminal, preferably in a virtual environment:
+
 ```bash
-python examples/01_ols_wage_equation.py
-python tests/run_tests.py
-python replication/card1995/replicate.py
+python -m pip install econometrics-replication-lab==0.5.1
 ```
 
+Check the installation:
+
+```bash
+python -c "import econlab; print(econlab.__version__)"
+```
+
+Expected version: `0.5.1`. To upgrade to the latest published release later, use `python -m pip install --upgrade econometrics-replication-lab`.
+
+### 2. Run your first regression
+
+Suppose we want to examine the association between study hours and exam scores. The eight observations below are **fictional teaching data**. Save the code as `first_regression.py`:
+
+```python
+from econlab import ols
+
+hours = [1, 2, 3, 4, 5, 6, 7, 8]
+scores = [52, 55, 61, 65, 66, 73, 76, 80]
+
+# Each row contains an intercept column (1.0) and one predictor.
+X = [[1.0, x] for x in hours]
+result = ols(X, scores)
+
+print(f"Intercept: {result['beta'][0]:.3f}")
+print(f"Slope: {result['beta'][1]:.3f}")
+print(f"Robust SE (slope): {result['se_robust_hc1'][1]:.3f}")
+print(f"R²: {result['r2']:.3f}")
+```
+
+Run it with `python first_regression.py`. Expected output, verified with v0.5.1:
+
+```text
+Intercept: 47.893
+Slope: 4.024
+Robust SE (slope): 0.093
+R²: 0.988
+```
+
+**Read the result:**
+
+- The fitted equation is score = 47.893 + 4.024 × hours. Each additional study hour is associated with about 4 points in this example.
+- HC1 robust standard errors quantify sampling uncertainty while allowing heteroskedasticity under the usual independence and other OLS assumptions.
+- R² describes the share of variation in scores explained by this regression. It is not proof of a causal relationship.
+
+The input `X` is a list of rows; include the intercept column yourself when needed. The output also includes classical standard errors, robust t-statistics, residuals, and sample size. The example is deliberately small; do not treat it as empirical evidence.
+
+### 3. Work from source and reproduce the research examples
+
+The repository includes material beyond the installed Python package: scripts, datasets, Stata do-files and method notes. Clone it to explore these:
+
+```bash
+git clone https://github.com/moshaiye/econometrics-replication-lab.git
+cd econometrics-replication-lab
+
+# Run the test suite
+python tests/run_tests.py
+
+# Simulated OLS example with known coefficients
+python examples/01_ols_wage_equation.py
+
+# Real-data replications
+python replication/card1995/replicate.py
+python replication/us_macro/replicate.py
+```
+
+Run the commands from the repository root. To reproduce the **exact v0.5.1 release** rather than the current development branch, clone with `git clone --branch v0.5.1 https://github.com/moshaiye/econometrics-replication-lab.git`.
+
+**Using Stata?** Open Stata, set the working directory to the cloned repository, and run:
+
+```stata
+do "stata/01_ols_wage_equation.do"
+do "replication/card1995/replicate.do"
+```
+
+Save any unsaved data first: these do-files use `clear all`. Stata is separate software and is not installed with the Python package.
+
+## Why this exists
+
+Econometrics is often taught as a set of black-box commands. This lab opens the box: derive an estimator, implement it in code, check it against known or public data, and understand when the result is credible. It is built for students who use Python, Stata and LaTeX and want to understand, not just run, a regression.
+
+## What's inside
+
+| Topic | Implementations |
+| --- | --- |
+| Linear regression and inference | [OLS and HC1 robust SEs](src/econlab/ols.py), [cluster-robust SEs](src/econlab/cluster.py), [quantile regression](src/econlab/quantile.py) |
+| Causal inference | [2SLS/IV](src/econlab/iv.py), [difference-in-differences](src/econlab/did.py), [sharp RDD](src/econlab/rdd.py), [synthetic control and PSM](src/econlab/causal.py), [double ML](src/econlab/dml.py) |
+| Panel models | [Fixed effects](src/econlab/panel.py), [simplified dynamic panel IV](src/econlab/dynamic_panel.py) |
+| Binary-response models | [Logit](src/econlab/logit.py), [Probit](src/econlab/probit.py) |
+| Time series | [ADF and VAR(1)](src/econlab/timeseries.py), [Kalman filter](src/econlab/kalman.py), [local projections with HAC SEs](src/econlab/local_projection.py) |
+| Other estimation and simulations | [GMM](src/econlab/gmm.py), [Bayesian MCMC](src/econlab/bayes.py), [bootstrap](src/econlab/bootstrap.py), [Monte Carlo](src/econlab/simulation.py) |
+
+See [worked Python examples](examples/), [Stata do-files](stata/), [method assumptions](docs/METHODS.md) and [advanced methods](docs/ADVANCED.md). Python implementations are intentionally educational; not all methods provide the full set of diagnostics or inference offered by specialised econometric software.
+
 ## Formulas
-OLS:  β̂ = (X′X)⁻¹X′y
-HC1 robust variance:  V = (n/(n-k)) (X′X)⁻¹ (Σ xᵢxᵢ′eᵢ²) (X′X)⁻¹
-2SLS: β̂ = (X′P_Z X)⁻¹ X′P_Z y,  P_Z = Z(Z′Z)⁻¹Z′
-DiD:  δ = (ȳ_treat,post − ȳ_treat,pre) − (ȳ_control,post − ȳ_control,pre)
+
+- OLS: β̂ = (X′X)⁻¹X′y
+- HC1 robust variance: V = (n/(n−k)) (X′X)⁻¹ (Σ xᵢxᵢ′eᵢ²) (X′X)⁻¹
+- 2SLS: β̂ = (X′P_Z X)⁻¹ X′P_Z y, where P_Z = Z(Z′Z)⁻¹Z′
+- Difference-in-differences: δ = (ȳ_treat,post − ȳ_treat,pre) − (ȳ_control,post − ȳ_control,pre)
+
+## Real-data replications
+
+| Replication | Example result | Run |
+| --- | --- | --- |
+| [Card (1995): returns to schooling](replication/card1995/) | OLS schooling coefficient 0.074 (robust SE 0.004); IV coefficient 0.132; n = 3,010 | `python replication/card1995/replicate.py` |
+| [US macro data, 1959–2009](replication/us_macro/) | Annualised mean real GDP growth 3.10%; Okun's law slope −0.067; contemporaneous unemployment coefficient in the persistent Phillips curve 0.009 | `python replication/us_macro/replicate.py` |
+
+These are reproducible estimates under specified models, not unconditional causal claims. Read each replication's assumptions, data notes and interpretation before drawing conclusions. See [data sources](data/README.md).
 
 ## Methods and checks
-- CI on Python 3.10–3.12 (GitHub Actions), `pyproject.toml` packaging, `CITATION.cff`, changelog, code of conduct, security policy, issue templates
-- Methods and identifying assumptions: `docs/METHODS.md` and `docs/ADVANCED.md`
 
-## Real-data replication
-- Card (1995) returns to schooling (`replication/card1995/`) — OLS 0.074, IV 0.132, n = 3,010
+- The [test suite](tests/run_tests.py) checks known simulated estimates, real-data replication results, and regression cases for bugs.
+- [GitHub CI](https://github.com/moshaiye/econometrics-replication-lab/actions/workflows/ci.yml) runs the Python tests, five examples and both real-data replication scripts on Python 3.10, 3.11 and 3.12. Stata scripts are supplied as companion examples, not covered by this Python CI.
+- Review the [changelog](CHANGELOG.md) for fixes and changes, and use [published releases](https://github.com/moshaiye/econometrics-replication-lab/releases) for reproducibility.
 
 ## Roadmap
-- More replication packs for published papers with public data
-- LaTeX-ready tables (Overleaf)
+
+- More replication packs for published papers with public data.
+- LaTeX-ready tables (Overleaf).
+- Broader validation and inference diagnostics.
 
 ## Contributing
-See CONTRIBUTING.md. Issues, replications and translations welcome.
+
+Issues, replications and translations are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). To report a numerical discrepancy, include the package version, a minimal reproducible example, expected result and actual result.
+
+## Citation
+
+If you use this project in teaching or research, cite the release you actually used. GitHub's **Cite this repository** feature uses [CITATION.cff](CITATION.cff).
 
 ## License
-MIT — see LICENSE.
+
+MIT — see [LICENSE](LICENSE).
