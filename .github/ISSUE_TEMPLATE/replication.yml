@@ -1,0 +1,11 @@
+name: Replication request
+description: Request a replication pack for a paper/estimator
+labels: [replication]
+body:
+  - type: input
+    id: paper
+    attributes: {label: Paper / estimator, placeholder: "Author (year), title"}
+    validations: {required: true}
+  - type: textarea
+    id: data
+    attributes: {label: Data availability, placeholder: "Public data link, or simulated if unavailable"}
