@@ -24,6 +24,7 @@ Econometrics is often taught as black-box commands. This lab opens the box: deri
 - **Synthetic control & PSM ATT** (`src/econlab/causal.py`)
 - **GMM, Bayesian MCMC, Kalman filter, quantile regression** (`gmm.py`, `bayes.py`, `kalman.py`, `quantile.py`)
 - **Double ML, dynamic panel (Arellano-Bond), bootstrap, Monte Carlo** (`dml.py`, `dynamic_panel.py`, `bootstrap.py`, `simulation.py`)
+- **Local projections (Jorda 2005)** with Newey-West HAC standard errors (`local_projection.py`)
 - **Stata equivalents** (`stata/`) — the same models as `.do` files
 - **Worked examples** (`examples/`) — simulated data with known true parameters, so you can verify recovery
 - **Tests** (`tests/`) — every estimator checked against known truth
