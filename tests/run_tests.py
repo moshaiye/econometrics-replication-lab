@@ -1,6 +1,6 @@
 import sys,pathlib,random
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]/"src"))
-from econlab import ols,tsls,did_2x2,fixed_effects,rdd_sharp,logit,ols_cluster,probit,adf,var1,synthetic_control
+from econlab import ols,tsls,did_2x2,fixed_effects,rdd_sharp,logit,ols_cluster,probit,adf,var1,synthetic_control,gmm_iv,kalman_local_level,dml_plr,monte_carlo_t
 import math
 random.seed(1)
 X=[[1.0,float(i)] for i in range(100)]; y=[2+3*i+random.gauss(0,0.1) for i in range(100)]
@@ -30,4 +30,10 @@ assert abs(ols_cluster(Xc,yc,clc)["beta"][1]-2)<0.2
 ys=[0.0]
 for _ in range(300): ys.append(0.5*ys[-1]+random.gauss(0,1))
 assert adf(ys)["reject_unit_root_5pct"]
+Xg=[];yg=[];Zg=[]
+for _ in range(600):
+    z1,z2=random.gauss(0,1),random.gauss(0,1);e=random.gauss(0,1);x=0.8*z1+0.6*z2+0.7*e
+    Xg.append([1.0,x]);Zg.append([1.0,z1,z2]);yg.append(1+2*x+e)
+assert abs(gmm_iv(Xg,yg,Zg)["beta"][1]-2)<0.25
+assert monte_carlo_t(0.0,reps=200)["rejection_rate_5pct"]<0.12
 print("All tests passed:",r["beta"],d,iv["beta"],"first-stage F=",round(iv["first_stage_F"],1))
