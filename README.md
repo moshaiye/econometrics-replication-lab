@@ -11,6 +11,9 @@ Econometrics is often taught as black-box commands. This lab opens the box: deri
 - **OLS from scratch** (`src/econlab/ols.py`) — coefficients, classical and HC1 robust standard errors, t-stats, R²
 - **2SLS / IV** (`src/econlab/iv.py`) — instrumental variables with first-stage F
 - **Difference-in-differences** (`src/econlab/did.py`) — 2x2 DiD estimator
+- **Panel fixed effects** (`src/econlab/panel.py`) — within estimator
+- **Sharp RDD** (`src/econlab/rdd.py`) — local-linear regression discontinuity
+- **Logit** (`src/econlab/logit.py`) — maximum likelihood by Newton–Raphson
 - **Stata equivalents** (`stata/`) — the same models as `.do` files
 - **Worked examples** (`examples/`) — simulated data with known true parameters, so you can verify recovery
 - **Tests** (`tests/`) — every estimator checked against known truth
@@ -28,9 +31,7 @@ HC1 robust variance:  V = (n/(n-k)) (X′X)⁻¹ (Σ xᵢxᵢ′eᵢ²) (X′X)�
 DiD:  δ = (ȳ_treat,post − ȳ_treat,pre) − (ȳ_control,post − ȳ_control,pre)
 
 ## Roadmap
-- Panel fixed effects (within estimator)
-- RDD (sharp, local linear)
-- Logit/probit by maximum likelihood
+- Probit and clustered standard errors
 - Replication packs for published papers with public data
 - LaTeX-ready tables (Overleaf)
 
