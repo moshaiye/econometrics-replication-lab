@@ -1,0 +1,16 @@
+[build-system]
+requires=["setuptools>=68"]
+build-backend="setuptools.build_meta"
+[project]
+name="econlab"
+version="0.3.0"
+description="Open, reproducible econometrics from first principles — Python and Stata"
+readme="README.md"
+license={text="MIT"}
+authors=[{name="Mohamed Abdullahi Shaiye"}]
+requires-python=">=3.10"
+keywords=["econometrics","replication","causal-inference","stata"]
+[project.urls]
+Repository="https://github.com/moshaiye/econometrics-replication-lab"
+[tool.setuptools.packages.find]
+where=["src"]

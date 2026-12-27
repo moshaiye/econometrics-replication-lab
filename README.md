@@ -13,7 +13,10 @@ Econometrics is often taught as black-box commands. This lab opens the box: deri
 - **Difference-in-differences** (`src/econlab/did.py`) — 2x2 DiD estimator
 - **Panel fixed effects** (`src/econlab/panel.py`) — within estimator
 - **Sharp RDD** (`src/econlab/rdd.py`) — local-linear regression discontinuity
-- **Logit** (`src/econlab/logit.py`) — maximum likelihood by Newton–Raphson
+- **Logit / Probit** (`src/econlab/logit.py`, `probit.py`) — maximum likelihood
+- **Cluster-robust SEs** (`src/econlab/cluster.py`)
+- **ADF unit-root test & VAR(1)** (`src/econlab/timeseries.py`)
+- **Synthetic control & PSM ATT** (`src/econlab/causal.py`)
 - **Stata equivalents** (`stata/`) — the same models as `.do` files
 - **Worked examples** (`examples/`) — simulated data with known true parameters, so you can verify recovery
 - **Tests** (`tests/`) — every estimator checked against known truth
@@ -29,6 +32,10 @@ OLS:  β̂ = (X′X)⁻¹X′y
 HC1 robust variance:  V = (n/(n-k)) (X′X)⁻¹ (Σ xᵢxᵢ′eᵢ²) (X′X)⁻¹
 2SLS: β̂ = (X′P_Z X)⁻¹ X′P_Z y,  P_Z = Z(Z′Z)⁻¹Z′
 DiD:  δ = (ȳ_treat,post − ȳ_treat,pre) − (ȳ_control,post − ȳ_control,pre)
+
+## Professional standards
+- CI on Python 3.10–3.12 (GitHub Actions), `pyproject.toml` packaging, `CITATION.cff`, changelog, code of conduct, security policy, issue templates
+- Methods and identifying assumptions: `docs/METHODS.md`
 
 ## Roadmap
 - Probit and clustered standard errors
