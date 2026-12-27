@@ -83,4 +83,16 @@ assert abs(sc_shifted["weights"][0]-0.8)<1e-7 and abs(sc_shifted["effect"]-40)<1
 sc_identical=synthetic_control([6.,6.],[[5.,5.],[5.,5.]],8.,[7.,7.])
 assert sc_identical["weights"]==[.5,.5] and sc_identical["effect"]==1.0, sc_identical
 
+# Single-cluster SEs and perfect separation must raise clear errors.
+try:
+    ols_cluster([[1.0,float(i)] for i in range(10)],[float(i) for i in range(10)],[0]*10)
+    raise AssertionError('ols_cluster must reject a single cluster')
+except ValueError as exc:
+    assert 'at least 2 clusters' in str(exc)
+for _f in (logit,probit):
+    try:
+        _f([[1.0,float(x)] for x in range(-5,6)],[0]*5+[1]*6)
+        raise AssertionError('separated data must raise')
+    except ValueError as exc:
+        assert 'perfect separation' in str(exc)
 print("All tests passed:",r["beta"],d,iv["beta"],"first-stage F=",round(iv["first_stage_F"],1))
