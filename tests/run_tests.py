@@ -1,6 +1,6 @@
 import sys,pathlib,random
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]/"src"))
-from econlab import ols,tsls,did_2x2,fixed_effects,rdd_sharp,logit,ols_cluster,probit,adf,var1,synthetic_control,gmm_iv,kalman_local_level,dml_plr,monte_carlo_t
+from econlab import ols,tsls,did_2x2,fixed_effects,rdd_sharp,logit,ols_cluster,probit,adf,var1,synthetic_control,gmm_iv,kalman_local_level,dml_plr,monte_carlo_t,local_projection
 import math
 random.seed(1)
 X=[[1.0,float(i)] for i in range(100)]; y=[2+3*i+random.gauss(0,0.1) for i in range(100)]
@@ -36,4 +36,8 @@ for _ in range(600):
     Xg.append([1.0,x]);Zg.append([1.0,z1,z2]);yg.append(1+2*x+e)
 assert abs(gmm_iv(Xg,yg,Zg)["beta"][1]-2)<0.25
 assert monte_carlo_t(0.0,reps=200)["rejection_rate_5pct"]<0.12
+shock=[random.gauss(0,1) for _ in range(800)];ylp=[0.0]*800
+for t in range(1,800): ylp[t]=0.6*ylp[t-1]+shock[t]+0.5*random.gauss(0,1)
+lp=local_projection(ylp,shock,horizons=4,lags=2)
+assert abs(lp["irf"][0]-1)<0.15 and abs(lp["irf"][2]-0.36)<0.2
 print("All tests passed:",r["beta"],d,iv["beta"],"first-stage F=",round(iv["first_stage_F"],1))
