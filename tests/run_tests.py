@@ -1,6 +1,6 @@
 import sys,pathlib,random
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]/"src"))
-from econlab import ols,tsls,did_2x2,fixed_effects,rdd_sharp,logit
+from econlab import ols,tsls,did_2x2,fixed_effects,rdd_sharp,logit,ols_cluster,probit,adf,var1,synthetic_control
 import math
 random.seed(1)
 X=[[1.0,float(i)] for i in range(100)]; y=[2+3*i+random.gauss(0,0.1) for i in range(100)]
@@ -21,4 +21,13 @@ Xl=[];yl=[]
 for _ in range(800):
     xx=random.gauss(0,1);p=1/(1+math.exp(-(-1+2*xx)));Xl.append([1.0,xx]);yl.append(1 if random.random()<p else 0)
 assert abs(logit(Xl,yl)["beta"][1]-2)<0.4
+Xc=[];yc=[];clc=[]
+for g in range(30):
+    sh=random.gauss(0,0.5)
+    for i in range(15):
+        xx=random.gauss(0,1);Xc.append([1.0,xx]);yc.append(1+2*xx+sh+random.gauss(0,0.3));clc.append(g)
+assert abs(ols_cluster(Xc,yc,clc)["beta"][1]-2)<0.2
+ys=[0.0]
+for _ in range(300): ys.append(0.5*ys[-1]+random.gauss(0,1))
+assert adf(ys)["reject_unit_root_5pct"]
 print("All tests passed:",r["beta"],d,iv["beta"],"first-stage F=",round(iv["first_stage_F"],1))
