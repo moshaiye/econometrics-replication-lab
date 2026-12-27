@@ -40,4 +40,47 @@ shock=[random.gauss(0,1) for _ in range(800)];ylp=[0.0]*800
 for t in range(1,800): ylp[t]=0.6*ylp[t-1]+shock[t]+0.5*random.gauss(0,1)
 lp=local_projection(ylp,shock,horizons=4,lags=2)
 assert abs(lp["irf"][0]-1)<0.15 and abs(lp["irf"][2]-0.36)<0.2
+# FE HC1 must equal OLS with a full set of unit dummy intercepts.
+fe_units=[1,1,1,2,2,2,2,3,3,3]
+fe_X=[[0.,1.],[1.,0.],[2.,2.],[0.,0.],[2.,2.],[4.,1.],[5.,3.],[1.,2.],[3.,1.],[5.,4.]]
+fe_y=[1.,3.,4.,0.,4.,6.,8.,2.,6.,11.]
+fe=fixed_effects(fe_units,fe_y,fe_X)
+dummy_X=[[float(u==g) for g in (1,2,3)]+row for u,row in zip(fe_units,fe_X)]
+dummy=ols(dummy_X,fe_y)
+for b, expected in zip(fe['beta'],dummy['beta'][-2:]):
+    assert math.isclose(b,expected,rel_tol=1e-10,abs_tol=1e-10)
+for se, expected in zip(fe['se_robust_hc1'],dummy['se_robust_hc1'][-2:]):
+    assert math.isclose(se,expected,rel_tol=1e-10,abs_tol=1e-10), (se,expected)
+try:
+    fixed_effects([1,1,2],[1.,2.,3.],[[0.],[1.],[0.]])
+except ValueError as exc:
+    assert 'residual degrees of freedom' in str(exc)
+else:
+    raise AssertionError('FE must reject nonpositive residual degrees of freedom')
+
+# Real-data Phillips curve uses contemporaneous unemployment.
+import io, runpy
+from contextlib import redirect_stdout
+with redirect_stdout(io.StringIO()):
+    macro=runpy.run_path(str(pathlib.Path(__file__).resolve().parents[1] / 'replication' / 'us_macro' / 'replicate.py'))
+assert macro['ph']['n']==201
+assert math.isclose(macro['ph']['beta'][1],0.009334472003995342,abs_tol=1e-8), macro['ph']['beta']
+
+# Synthetic control: scaled donors, known simplex weights and effects.
+for scale in (1e-8, 1.0, 1e8):
+    sc=synthetic_control([80*scale]*2, [[100*scale]*2, [0.0]*2],
+                         120*scale, [100*scale,0.0])
+    assert all(w>=0 for w in sc["weights"]) and abs(sum(sc["weights"])-1)<1e-12
+    assert abs(sc["weights"][0]-0.8)<1e-7, sc
+    assert math.isclose(sc["effect"],40*scale,rel_tol=1e-7), sc
+sc_boundary=synthetic_control([10.0,10.0],[[100.0,100.0],[10.0,10.0]],120.0,[100.0,0.0])
+assert abs(sc_boundary["weights"][1]-1.0)<1e-7, sc_boundary
+sc_three=synthetic_control([6.0,3.0],[[10.,0.],[0.,10.],[0.,0.]],12.0,[10.,0.,0.])
+assert all(abs(a-b)<1e-7 for a,b in zip(sc_three["weights"],[.6,.3,.1])), sc_three
+assert math.isclose(sc_three["effect"],6.0,rel_tol=1e-7), sc_three
+sc_shifted=synthetic_control([1080.0,2080.0],[[1100.0,2100.0],[1000.0,2000.0]],1120.0,[1100.0,1000.0])
+assert abs(sc_shifted["weights"][0]-0.8)<1e-7 and abs(sc_shifted["effect"]-40)<1e-5, sc_shifted
+sc_identical=synthetic_control([6.,6.],[[5.,5.],[5.,5.]],8.,[7.,7.])
+assert sc_identical["weights"]==[.5,.5] and sc_identical["effect"]==1.0, sc_identical
+
 print("All tests passed:",r["beta"],d,iv["beta"],"first-stage F=",round(iv["first_stage_F"],1))

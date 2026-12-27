@@ -12,8 +12,10 @@ Later data revisions are not included.
   Work with growth/changes, not the GDP level.
 - **Okun's law:** Δunemployment = 0.227 − 0.067 × growth, R² = 0.47.
   Unemployment is roughly flat when growth is about 3.4%.
-- **Phillips curve:** inflation = 1.13 + 0.05 × unemployment + 0.64 × lagged
-  inflation, R² = 0.42. Once persistence is included, the unemployment
+- **Phillips curve:** inflation = 1.37 + 0.009 × unemployment + 0.644 × lagged
+  inflation, R² = 0.42. The model uses contemporaneous unemployment and
+  one-quarter-lagged inflation (1959Q3–2009Q3, n = 201).
+  Once persistence is included, the unemployment
   slope is small and not significant in this sample — the simple
   inflation–unemployment trade-off is not stable over five decades.
 - **VAR(1)** in [growth, Δunemployment, inflation] is in the script output;
