@@ -21,7 +21,7 @@ The Python package requires **Python 3.10 or later** and has no third-party runt
 In a terminal, preferably in a virtual environment:
 
 ```bash
-python -m pip install econometrics-replication-lab==0.5.1
+python -m pip install econometrics-replication-lab
 ```
 
 Check the installation:
@@ -30,7 +30,7 @@ Check the installation:
 python -c "import econlab; print(econlab.__version__)"
 ```
 
-Expected version: `0.5.1`. To upgrade to the latest published release later, use `python -m pip install --upgrade econometrics-replication-lab`.
+This prints the installed version. To upgrade to the latest published release later, use `python -m pip install --upgrade econometrics-replication-lab`.
 
 ### 2. Run your first regression
 
