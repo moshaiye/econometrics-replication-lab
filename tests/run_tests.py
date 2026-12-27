@@ -40,4 +40,98 @@ shock=[random.gauss(0,1) for _ in range(800)];ylp=[0.0]*800
 for t in range(1,800): ylp[t]=0.6*ylp[t-1]+shock[t]+0.5*random.gauss(0,1)
 lp=local_projection(ylp,shock,horizons=4,lags=2)
 assert abs(lp["irf"][0]-1)<0.15 and abs(lp["irf"][2]-0.36)<0.2
+# FE HC1 must equal OLS with a full set of unit dummy intercepts.
+fe_units=[1,1,1,2,2,2,2,3,3,3]
+fe_X=[[0.,1.],[1.,0.],[2.,2.],[0.,0.],[2.,2.],[4.,1.],[5.,3.],[1.,2.],[3.,1.],[5.,4.]]
+fe_y=[1.,3.,4.,0.,4.,6.,8.,2.,6.,11.]
+fe=fixed_effects(fe_units,fe_y,fe_X)
+dummy_X=[[float(u==g) for g in (1,2,3)]+row for u,row in zip(fe_units,fe_X)]
+dummy=ols(dummy_X,fe_y)
+for b, expected in zip(fe['beta'],dummy['beta'][-2:]):
+    assert math.isclose(b,expected,rel_tol=1e-10,abs_tol=1e-10)
+for se, expected in zip(fe['se_robust_hc1'],dummy['se_robust_hc1'][-2:]):
+    assert math.isclose(se,expected,rel_tol=1e-10,abs_tol=1e-10), (se,expected)
+try:
+    fixed_effects([1,1,2],[1.,2.,3.],[[0.],[1.],[0.]])
+except ValueError as exc:
+    assert 'residual degrees of freedom' in str(exc)
+else:
+    raise AssertionError('FE must reject nonpositive residual degrees of freedom')
+
+# Real-data Phillips curve uses contemporaneous unemployment.
+import io, runpy
+from contextlib import redirect_stdout
+with redirect_stdout(io.StringIO()):
+    macro=runpy.run_path(str(pathlib.Path(__file__).resolve().parents[1] / 'replication' / 'us_macro' / 'replicate.py'))
+assert macro['ph']['n']==201
+assert math.isclose(macro['ph']['beta'][1],0.009334472003995342,abs_tol=1e-8), macro['ph']['beta']
+
+# Synthetic control: scaled donors, known simplex weights and effects.
+for scale in (1e-8, 1.0, 1e8):
+    sc=synthetic_control([80*scale]*2, [[100*scale]*2, [0.0]*2],
+                         120*scale, [100*scale,0.0])
+    assert all(w>=0 for w in sc["weights"]) and abs(sum(sc["weights"])-1)<1e-12
+    assert abs(sc["weights"][0]-0.8)<1e-7, sc
+    assert math.isclose(sc["effect"],40*scale,rel_tol=1e-7), sc
+sc_boundary=synthetic_control([10.0,10.0],[[100.0,100.0],[10.0,10.0]],120.0,[100.0,0.0])
+assert abs(sc_boundary["weights"][1]-1.0)<1e-7, sc_boundary
+sc_three=synthetic_control([6.0,3.0],[[10.,0.],[0.,10.],[0.,0.]],12.0,[10.,0.,0.])
+assert all(abs(a-b)<1e-7 for a,b in zip(sc_three["weights"],[.6,.3,.1])), sc_three
+assert math.isclose(sc_three["effect"],6.0,rel_tol=1e-7), sc_three
+sc_shifted=synthetic_control([1080.0,2080.0],[[1100.0,2100.0],[1000.0,2000.0]],1120.0,[1100.0,1000.0])
+assert abs(sc_shifted["weights"][0]-0.8)<1e-7 and abs(sc_shifted["effect"]-40)<1e-5, sc_shifted
+sc_identical=synthetic_control([6.,6.],[[5.,5.],[5.,5.]],8.,[7.,7.])
+assert sc_identical["weights"]==[.5,.5] and sc_identical["effect"]==1.0, sc_identical
+
+# Single-cluster SEs and perfect separation must raise clear errors.
+try:
+    ols_cluster([[1.0,float(i)] for i in range(10)],[float(i) for i in range(10)],[0]*10)
+    raise AssertionError('ols_cluster must reject a single cluster')
+except ValueError as exc:
+    assert 'at least 2 clusters' in str(exc)
+for _f in (logit,probit):
+    try:
+        _f([[1.0,float(x)] for x in range(-5,6)],[0]*5+[1]*6)
+        raise AssertionError('separated data must raise')
+    except ValueError as exc:
+        assert 'perfect separation' in str(exc)
+# Binary-response MLEs must be invariant to the units of a predictor.
+# Both outcomes occur at each predictor value, so there is no separation.
+binary_y=[0,0,0,1,0,1,1,1]
+binary_X=[[1.,0.]]*4+[[1.,1.]]*4
+for binary_fit in (logit,probit):
+    baseline=binary_fit(binary_X,binary_y)
+    for scale in (1e-8,1e-4,1e8):
+        scaled=binary_fit([[row[0],scale*row[1]] for row in binary_X],binary_y)
+        assert math.isclose(scaled['beta'][0],baseline['beta'][0],rel_tol=1e-8,abs_tol=1e-8)
+        assert math.isclose(scaled['beta'][1]*scale,baseline['beta'][1],rel_tol=1e-8), scaled
+        assert math.isclose(scaled['se'][1]*scale,baseline['se'][1],rel_tol=1e-7), scaled
+        try:
+            binary_fit([[1.,scale*x] for x in (-2.,-1.,1.,2.)],[0,0,1,1])
+        except ValueError as exc:
+            assert 'separation' in str(exc)
+        else:
+            raise AssertionError('rescaled separated data must raise')
+    try:
+        # The third column duplicates the second, but outcomes overlap.
+        binary_fit([row+[row[1]] for row in binary_X],binary_y)
+    except ValueError as exc:
+        assert 'collinear' in str(exc) and 'separation' not in str(exc), exc
+    else:
+        raise AssertionError('rank-deficient data must raise a collinearity error')
+    try:
+        # Quasi-separation: outcomes overlap at x=0, but not elsewhere.
+        binary_fit([[1.,x] for x in (-1.,0.,0.,1.)],[0,0,1,1])
+    except ValueError as exc:
+        assert 'separation' in str(exc), exc
+    else:
+        raise AssertionError('quasi-separated data must not return a finite MLE')
+    try:
+        binary_fit(binary_X,binary_y,iters=1)
+    except ValueError as exc:
+        assert 'did not converge' in str(exc)
+    else:
+        raise AssertionError('an exhausted iteration budget must not imply convergence')
+assert math.isclose(logit(binary_X,binary_y)['beta'][1],2*math.log(3),rel_tol=1e-8)
+assert math.isclose(probit(binary_X,binary_y)['beta'][1],1.3489795003921634,rel_tol=1e-8)
 print("All tests passed:",r["beta"],d,iv["beta"],"first-stage F=",round(iv["first_stage_F"],1))

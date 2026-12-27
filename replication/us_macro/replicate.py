@@ -20,7 +20,9 @@ for name, s in [("log real GDP", [math.log(v) for v in gdp]), ("GDP growth", gro
 okun = ols([[1.0, g] for g in growth], du)
 print(f"Okun: d(unemp) = {okun['beta'][0]:.3f} {okun['beta'][1]:+.3f}*growth  R2={okun['r2']:.2f}")
 
-X = [[1.0, un[i+1], infl[i]] for i in range(len(infl)-1)]
+# Inflation starts in 1959Q2 after dropping the first placeholder.
+# Pair lagged inflation with unemployment in the outcome quarter (1959Q3 onward).
+X = [[1.0, u, lag] for u, lag in zip(un[2:], infl[:-1])]
 ph = ols(X, infl[1:])
 print(f"Phillips: infl = {ph['beta'][0]:.2f} {ph['beta'][1]:+.3f}*unemp + {ph['beta'][2]:.3f}*infl_lag  R2={ph['r2']:.2f}")
 
