@@ -10,7 +10,9 @@ def ols_cluster(X,y,clusters):
         s=[sum(X[i][j]*resid[i] for i in idx) for j in range(k)]
         for a in range(k):
             for b in range(k): meat[a][b]+=s[a]*s[b]
-    G=len(groups); corr=(G/(G-1))*((n-1)/(n-k)) if G>1 else 1.0
+    G=len(groups)
+    if G<2: raise ValueError("cluster-robust SEs need at least 2 clusters; with 1 cluster the meat is zero by the OLS first-order conditions")
+    corr=(G/(G-1))*((n-1)/(n-k))
     tmp=[[sum(XtXi[i][m]*meat[m][j] for m in range(k)) for j in range(k)] for i in range(k)]
     V=[[corr*sum(tmp[i][m]*XtXi[m][j] for m in range(k)) for j in range(k)] for i in range(k)]
     return {"beta":beta,"se_cluster":[math.sqrt(V[i][i]) for i in range(k)],"n":n,"n_clusters":G,"r2":r["r2"]}

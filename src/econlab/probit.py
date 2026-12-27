@@ -13,8 +13,11 @@ def probit(X,y,iters=50):
             for i in range(k):
                 g[i]+=row[i]*lam
                 for j in range(k): H[i][j]+=row[i]*row[j]*w
-        Hi=_mat_inv(H); d=[sum(Hi[i][j]*g[j] for j in range(k)) for i in range(k)]
+        try: Hi=_mat_inv(H)
+        except ZeroDivisionError: raise ValueError("perfect separation: a linear combination of X predicts y exactly, so the probit MLE does not exist (coefficients diverge)")
+        d=[sum(Hi[i][j]*g[j] for j in range(k)) for i in range(k)]
         b=[b[i]+d[i] for i in range(k)]
+        if max(abs(v) for v in b)>50: raise ValueError("perfect separation: a linear combination of X predicts y exactly, so the probit MLE does not exist (coefficients diverge)")
         if max(abs(v) for v in d)<1e-8: break
     Hi=_mat_inv(H)
     return {"beta":b,"se":[math.sqrt(Hi[i][i]) for i in range(k)],"n":len(y)}
