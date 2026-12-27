@@ -4,7 +4,8 @@
 - Fix simplex-constrained synthetic-control weights and improve numerical stability.
 - Align unemployment with the current inflation quarter in the US macro Phillips curve.
 - Correct HC1 finite-sample degrees of freedom for absorbed panel unit effects.
-- Add regression tests for all three fixes and run both real-data replications in CI.
+- Cluster-robust SEs now raise an error with a single cluster instead of returning near-zero values; logit/probit raise a clear perfect-separation error instead of crashing.
+- Add regression tests for all five fixes and run both real-data replications in CI.
 
 ## 0.4.0 — 2026-12-27
 - GMM, Bayesian MCMC, Kalman filter, quantile regression, double ML, dynamic panel, bootstrap, Monte Carlo size/power
