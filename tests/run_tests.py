@@ -1,6 +1,7 @@
 import sys,pathlib,random
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]/"src"))
-from econlab import ols,tsls,did_2x2
+from econlab import ols,tsls,did_2x2,fixed_effects,rdd_sharp,logit
+import math
 random.seed(1)
 X=[[1.0,float(i)] for i in range(100)]; y=[2+3*i+random.gauss(0,0.1) for i in range(100)]
 r=ols(X,y); assert abs(r["beta"][1]-3)<0.05, r["beta"]
@@ -8,4 +9,16 @@ d=did_2x2([10,10],[15,15],[10,10],[12,12]); assert d["did"]==3.0
 z=[random.gauss(0,1) for _ in range(400)]; x=[1+2*zz+random.gauss(0,0.5) for zz in z]
 y2=[1+0.5*xx+random.gauss(0,0.5) for xx in x]
 iv=tsls(y2,x,z); assert abs(iv["beta"][1]-0.5)<0.15, iv
+units=[];yp=[];Xp=[]
+for i in range(30):
+    a=i*0.5
+    for tt in range(8):
+        xx=random.gauss(0,1);units.append(i);Xp.append([xx]);yp.append(a+2*xx+random.gauss(0,0.2))
+assert abs(fixed_effects(units,yp,Xp)["beta"][0]-2)<0.1
+xr=[random.uniform(-1,1) for _ in range(2000)];yr=[1+0.5*xx+(1.5 if xx>=0 else 0)+random.gauss(0,0.3) for xx in xr]
+assert abs(rdd_sharp(xr,yr,0,0.5)["tau"]-1.5)<0.2
+Xl=[];yl=[]
+for _ in range(800):
+    xx=random.gauss(0,1);p=1/(1+math.exp(-(-1+2*xx)));Xl.append([1.0,xx]);yl.append(1 if random.random()<p else 0)
+assert abs(logit(Xl,yl)["beta"][1]-2)<0.4
 print("All tests passed:",r["beta"],d,iv["beta"],"first-stage F=",round(iv["first_stage_F"],1))
