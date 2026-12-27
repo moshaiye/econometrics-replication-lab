@@ -17,6 +17,8 @@ Econometrics is often taught as black-box commands. This lab opens the box: deri
 - **Cluster-robust SEs** (`src/econlab/cluster.py`)
 - **ADF unit-root test & VAR(1)** (`src/econlab/timeseries.py`)
 - **Synthetic control & PSM ATT** (`src/econlab/causal.py`)
+- **GMM, Bayesian MCMC, Kalman filter, quantile regression** (`gmm.py`, `bayes.py`, `kalman.py`, `quantile.py`)
+- **Double ML, dynamic panel (Arellano-Bond), bootstrap, Monte Carlo** (`dml.py`, `dynamic_panel.py`, `bootstrap.py`, `simulation.py`)
 - **Stata equivalents** (`stata/`) — the same models as `.do` files
 - **Worked examples** (`examples/`) — simulated data with known true parameters, so you can verify recovery
 - **Tests** (`tests/`) — every estimator checked against known truth
@@ -33,9 +35,9 @@ HC1 robust variance:  V = (n/(n-k)) (X′X)⁻¹ (Σ xᵢxᵢ′eᵢ²) (X′X)�
 2SLS: β̂ = (X′P_Z X)⁻¹ X′P_Z y,  P_Z = Z(Z′Z)⁻¹Z′
 DiD:  δ = (ȳ_treat,post − ȳ_treat,pre) − (ȳ_control,post − ȳ_control,pre)
 
-## Professional standards
+## clear methods and checkss
 - CI on Python 3.10–3.12 (GitHub Actions), `pyproject.toml` packaging, `CITATION.cff`, changelog, code of conduct, security policy, issue templates
-- Methods and identifying assumptions: `docs/METHODS.md`
+- Methods and identifying assumptions: `docs/METHODS.md and docs/ADVANCED.md`
 
 ## Roadmap
 - Probit and clustered standard errors
