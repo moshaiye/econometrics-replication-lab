@@ -8,5 +8,13 @@ from .cluster import ols_cluster
 from .probit import probit
 from .timeseries import adf,var1
 from .causal import synthetic_control,psm_att
-__all__=['ols','tsls','did_2x2','fixed_effects','rdd_sharp','logit','ols_cluster','probit','adf','var1','synthetic_control','psm_att']
-__version__='0.3.0'
+from .gmm import gmm_iv
+from .bayes import bayes_ols_mh
+from .kalman import kalman_local_level
+from .quantile import quantile_regression
+from .dml import dml_plr
+from .dynamic_panel import arellano_bond
+from .bootstrap import bootstrap_ols
+from .simulation import monte_carlo_t
+__all__=['ols','tsls','did_2x2','fixed_effects','rdd_sharp','logit','ols_cluster','probit','adf','var1','synthetic_control','psm_att','gmm_iv','bayes_ols_mh','kalman_local_level','quantile_regression','dml_plr','arellano_bond','bootstrap_ols','monte_carlo_t']
+__version__='0.4.0'
