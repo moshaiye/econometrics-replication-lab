@@ -10,3 +10,15 @@ Clear notes on what each method does, when to use it, and what must hold for the
 - **Dynamic panel** (`dynamic_panel.py`): first-differencing removes fixed effects; lagged levels instrument the differenced lag. Needs no serial correlation in the level errors.
 - **Bootstrap** (`bootstrap.py`): resampling-based uncertainty. Pairs bootstrap keeps heteroskedasticity; it does not fix dependence unless resampling respects clusters/time.
 - **Monte Carlo** (`simulation.py`): checks size, power, bias and RMSE under a known data-generating process before trusting a method on real data.
+
+## Local projections (Jorda, 2005)
+
+For each horizon h, run a separate regression of y_{t+h} on the shock
+at t and lagged controls. The sequence of shock coefficients is the
+impulse response function. A VAR instead estimates one system and
+iterates it forward, so misspecification compounds across horizons;
+local projections estimate each horizon directly and stay valid under
+weaker assumptions, at some cost in efficiency. Errors are serially
+correlated by construction because horizons overlap, so use
+Newey-West HAC standard errors with lag truncation at least h.
+Key assumption: the shock is exogenous given the lagged controls.
