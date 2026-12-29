@@ -99,6 +99,20 @@ do "replication/card1995/replicate.do"
 
 Save any unsaved data first: these do-files use `clear all`. Stata is separate software and is not installed with the Python package.
 
+### 4. Export a regression table to LaTeX
+
+Run `python examples/06_latex_table.py` for OLS and IV examples. To use
+your own results, pass one plain-text label per coefficient, in order:
+
+```python
+from econlab import latex_table
+print(latex_table(result, ["Intercept", "study_hours"]))
+```
+
+Add `\usepackage{booktabs}` to your document preamble and paste the printed
+`tabular` block into the body. `ols` includes HC1 standard errors; `tsls`
+returns no second-stage standard errors, so its table shows estimates only.
+
 ## Why this exists
 
 Econometrics is often taught as a set of black-box commands. This lab opens the box: derive an estimator, implement it in code, check it against known or public data, and understand when the result is credible. It is built for students who use Python, Stata and LaTeX and want to understand, not just run, a regression.
@@ -141,7 +155,6 @@ These are reproducible estimates under specified models, not unconditional causa
 ## Roadmap
 
 - More replication packs for published papers with public data.
-- LaTeX-ready tables (Overleaf).
 - Broader validation and inference diagnostics.
 
 ## Contributing
