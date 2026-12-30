@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.0 — 2026-12-30
+- Add assumption-breakdown simulations (`examples/06_assumption_breakdowns.py`, `docs/ASSUMPTION_BREAKDOWNS.md`): OLS omitted variable bias, weak-instrument 2SLS, non-parallel-trends DiD, and manipulation at an RDD cutoff, each shown next to the working case. Suggested by a reader of the project announcement.
+
 ## 0.5.1 — 2026-12-28
 - Make binary-response MLEs invariant to predictor units; distinguish collinearity, separation and nonconvergence, with regression tests.
 - Fix simplex-constrained synthetic-control weights and improve numerical stability.

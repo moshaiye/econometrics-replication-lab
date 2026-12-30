@@ -103,6 +103,22 @@ Save any unsaved data first: these do-files use `clear all`. Stata is separate s
 
 Econometrics is often taught as a set of black-box commands. This lab opens the box: derive an estimator, implement it in code, check it against known or public data, and understand when the result is credible. It is built for students who use Python, Stata and LaTeX and want to understand, not just run, a regression.
 
+## When assumptions break
+
+The same method can tell the truth — or invent a result. The difference
+is one assumption. Four simulations show OLS, 2SLS, difference-in-
+differences and sharp RDD each working, then failing when their key
+assumption breaks: an omitted variable triples the OLS estimate, a weak
+instrument makes 2SLS scatter wildly, non-parallel trends invent a DiD
+effect from nothing, and sorting at the cutoff creates a fake RDD jump.
+
+![Four assumption breakdowns](docs/assets/assumption-breakdowns.png)
+
+Green is the method with its assumption intact; red is the identical
+method with the assumption broken. Full explanation, in plain language:
+[docs/ASSUMPTION_BREAKDOWNS.md](docs/ASSUMPTION_BREAKDOWNS.md). Run it:
+`python examples/06_assumption_breakdowns.py`
+
 ## What's inside
 
 | Topic | Implementations |
@@ -114,7 +130,7 @@ Econometrics is often taught as a set of black-box commands. This lab opens the 
 | Time series | [ADF and VAR(1)](src/econlab/timeseries.py), [Kalman filter](src/econlab/kalman.py), [local projections with HAC SEs](src/econlab/local_projection.py) |
 | Other estimation and simulations | [GMM](src/econlab/gmm.py), [Bayesian MCMC](src/econlab/bayes.py), [bootstrap](src/econlab/bootstrap.py), [Monte Carlo](src/econlab/simulation.py) |
 
-See [worked Python examples](examples/), [Stata do-files](stata/), [method assumptions](docs/METHODS.md) and [advanced methods](docs/ADVANCED.md). Python implementations are intentionally educational; not all methods provide the full set of diagnostics or inference offered by specialised econometric software.
+See [worked Python examples](examples/), [Stata do-files](stata/), [method assumptions](docs/METHODS.md) and [advanced methods](docs/ADVANCED.md), and [what happens when assumptions break](docs/ASSUMPTION_BREAKDOWNS.md). Python implementations are intentionally educational; not all methods provide the full set of diagnostics or inference offered by specialised econometric software.
 
 ## Formulas
 

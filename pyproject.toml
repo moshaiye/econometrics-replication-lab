@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "econometrics-replication-lab"
-version = "0.5.1"
+version = "0.6.0"
 description = "Econometrics methods from first principles in Python and Stata, with formulas, examples, tests and clear notes on assumptions"
 readme = "README.md"
 license = { text = "MIT" }
