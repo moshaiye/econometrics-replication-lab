@@ -4,6 +4,7 @@
 [![PyPI](https://img.shields.io/pypi/v/econometrics-replication-lab)](https://pypi.org/project/econometrics-replication-lab/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25777037.svg)](https://doi.org/10.5281/zenodo.25777037)
 [![Release](https://img.shields.io/github/v/release/moshaiye/econometrics-replication-lab)](https://github.com/moshaiye/econometrics-replication-lab/releases)
 
 **Open, reproducible econometrics for students and researchers.** Explore estimators from first principles, see the assumptions behind them, and reproduce results using Python and Stata.
