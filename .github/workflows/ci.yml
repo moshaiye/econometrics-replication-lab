@@ -21,5 +21,6 @@ jobs:
       - run: python examples/03_more_methods.py
       - run: python examples/04_advanced.py
       - run: python examples/05_local_projection.py
+      - run: python examples/06_assumption_breakdowns.py
       - run: python replication/card1995/replicate.py
       - run: python replication/us_macro/replicate.py
