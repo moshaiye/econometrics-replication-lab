@@ -6,7 +6,7 @@ that these methods are bad - it is that each estimate is only as credible
 as the assumption behind it.
 
 1. OLS        - omitted variable bias (exogeneity fails)
-2. 2SLS       - weak instrument (relevance fails)
+2. 2SLS       - weak instrument (weak relevance)
 3. DiD        - non-parallel trends (parallel trends fails)
 4. Sharp RDD  - manipulation at the cutoff (no precise manipulation fails)
 
@@ -14,6 +14,7 @@ Run:  python examples/06_assumption_breakdowns.py
 """
 import random
 import sys
+from statistics import median, quantiles
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -70,16 +71,22 @@ def run_iv(strength, reps=200):
         fs.append(fit["first_stage_F"])
     mean = sum(estimates) / reps
     sd = (sum((e - mean) ** 2 for e in estimates) / reps) ** 0.5
-    return mean, sd, sum(fs) / reps
+    # Inclusive deciles describe the central 80% of these simulated estimates.
+    deciles = quantiles(estimates, n=10, method="inclusive")
+    return mean, sd, median(estimates), deciles[0], deciles[8], sum(fs) / reps
 
 for label, strength in [("Strong instrument", 1.0), ("Weak instrument  ", 0.05)]:
-    mean, sd, f = run_iv(strength)
-    print(f"{label}: mean estimate {mean:.3f}, sd across samples {sd:.3f}, "
-          f"average first-stage F {f:.1f}")
-print("True effect: 1.000. With a weak instrument the 2SLS estimate is")
-print("wildly dispersed and pulled toward the (biased) OLS estimate.")
-print("Lesson: relevance is testable - report the first-stage F.")
-print("F below roughly 10 is the classic warning zone.\n")
+    mean, sd, med, p10, p90, f = run_iv(strength)
+    print(f"{label}: median {med:.3f}, 10th-90th percentiles "
+          f"[{p10:.3f}, {p90:.3f}], average first-stage F {f:.1f}")
+    print(f"  This run only: mean {mean:.3f}, sd across samples {sd:.3f}")
+print(f"Population OLS slope in the weak case: {1 + 1 / (0.05**2 + 2):.3f}")
+print("True effect: 1.000. With a weak instrument the estimates are much")
+print("more dispersed. Extreme estimates can dominate the simulated mean")
+print("and standard deviation; do not infer a direction of bias from them.")
+print("The median and quantiles describe the distribution more robustly.")
+print("Lesson: assess instrument relevance - report the first-stage F.")
+print("F below roughly 10 is a classic warning, not a universal cutoff.\n")
 
 print("=" * 68)
 print("3. Difference-in-differences and non-parallel trends")
@@ -95,9 +102,11 @@ def did_case(treat_trend, control_trend, label):
 
 did_case(2.0, 2.0, "Parallel trends     ")
 did_case(3.0, 2.0, "Non-parallel trends ")
-print("Lesson: DiD attributes the whole trend difference to treatment.")
-print("If the treated group was already on a faster path, DiD invents an")
-print("effect. Pre-trend plots are the standard (imperfect) check.\n")
+print("Lesson: DiD attributes the difference in untreated growth to")
+print("treatment. Here the treated group would have grown faster even")
+print("without the policy. There is only one pre-period, so we cannot")
+print("observe pre-trends here. With more pre-periods, pre-trend plots")
+print("are a useful but imperfect check of parallel trends.\n")
 
 print("=" * 68)
 print("4. Sharp RDD and manipulation at the cutoff")

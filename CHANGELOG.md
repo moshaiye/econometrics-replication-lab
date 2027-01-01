@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1 — 2027-01-01
+- Clarify weak-instrument dispersion with medians and empirical percentiles instead of directional-bias claims from the simulation mean.
+- Explain unequal untreated growth in the two-period DiD example without implying observable pre-trends.
+- Update README links for PyPI, CI example count, and citation metadata. Estimator implementations are unchanged.
+
 ## 0.6.0 — 2026-12-30
 - Add assumption-breakdown simulations (`examples/06_assumption_breakdowns.py`, `docs/ASSUMPTION_BREAKDOWNS.md`): OLS omitted variable bias, weak-instrument 2SLS, non-parallel-trends DiD, and manipulation at an RDD cutoff, each shown next to the working case. Suggested by a reader of the project announcement.
 
