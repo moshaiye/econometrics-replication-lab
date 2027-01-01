@@ -6,7 +6,7 @@ authors:
   - family-names: Shaiye
     given-names: Mohamed Abdullahi
     affiliation: University of Palermo
-version: 0.6.0
-date-released: 2026-12-30
+version: 0.6.1
+date-released: 2027-01-01
 license: MIT
 repository-code: "https://github.com/moshaiye/econometrics-replication-lab"

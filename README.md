@@ -89,7 +89,7 @@ python replication/card1995/replicate.py
 python replication/us_macro/replicate.py
 ```
 
-Run the commands from the repository root. To reproduce the **exact v0.6.0 release** rather than the current development branch, clone with `git clone --branch v0.6.0 https://github.com/moshaiye/econometrics-replication-lab.git`.
+Run the commands from the repository root. To reproduce the **exact v0.6.1 release** rather than the current development branch, clone with `git clone --branch v0.6.1 https://github.com/moshaiye/econometrics-replication-lab.git`.
 
 **Using Stata?** Open Stata, set the working directory to the cloned repository, and run:
 
