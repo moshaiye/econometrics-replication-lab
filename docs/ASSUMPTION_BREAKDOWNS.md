@@ -14,8 +14,11 @@ method reports when its key assumption is broken.
 ![Four assumption breakdowns](assets/assumption-breakdowns.png)
 
 **How to read the chart:** green is the method with its assumption intact.
-Red is the identical method, on nearly identical data, with the
-assumption broken. Nothing else changes.
+Red is the same estimator under a modified data-generating process
+that violates (or weakens) its key assumption. The weak-instrument
+panel shows the standard deviation across samples in this particular
+run; the median and quantiles below describe its distribution more
+robustly.
 
 ---
 
@@ -52,17 +55,29 @@ first-stage F statistic.
 
 **What breaks it:** an instrument that barely moves x.
 
-| | Mean estimate | Spread across samples (sd) | First-stage F |
-|---|---|---|---|
-| Strong instrument | 0.99 | 0.05 | ≈ 252 |
-| Weak instrument | 0.86 | **3.45** | ≈ 1.6 |
+| | Median estimate | 10th–90th percentiles | Average first-stage F |
+|---|---:|---:|---:|
+| Strong instrument | 0.992 | [0.928, 1.055] | 252.2 |
+| Weak instrument | 1.310 | **[−0.111, 2.590]** | 1.6 |
 
-The true effect is 1.00. With a weak instrument, estimates scatter
-wildly from sample to sample and are pulled toward the biased OLS answer.
+The true effect is 1.00. Across 200 samples of 500 observations each,
+the weak instrument produces much more dispersed estimates. The interval
+above is the empirical 10th–90th percentile range (using inclusive
+linear interpolation), summarizing the central 80% of simulated
+estimates; it is not a confidence interval.
+
+In this particular run the strong- and weak-instrument means are 0.992
+and 0.862, with standard deviations of 0.050 and 3.446 (as illustrated
+in the chart). The population OLS slope in the weak-instrument case
+is about 1.50: `1 + 1 / (0.05² + 2)`. Extreme 2SLS estimates can dominate the simulated mean
+and standard deviation, so the mean of 0.862 is not evidence that
+estimates are pulled toward OLS. The median and quantiles describe the
+distribution more robustly.
 
 > **The lesson:** always report the first-stage F. Below roughly 10 is
-> the classic warning zone. Relevance can be tested; exclusion — the
-> instrument affecting y *only* through x — cannot, and must be argued.
+> a classic warning, not a universal cutoff. Relevance can be assessed;
+> exclusion — the instrument affecting y *only* through x — cannot
+> be established with the first-stage F and must be argued.
 
 ---
 
@@ -73,8 +88,10 @@ wildly from sample to sample and are pulled toward the biased OLS answer.
 **The assumption:** without the policy, the treated and control groups
 would have moved in parallel. This is the *parallel trends* assumption.
 
-**What breaks it:** the treated group was already on a faster path
-before the policy began.
+**What breaks it:** the treated group would have grown faster even
+without the policy. The simulation has only one pre-period and one
+post-period; it changes the untreated growth between those periods,
+not an observable pre-treatment trend.
 
 | | DiD estimate |
 |---|---|
@@ -82,10 +99,10 @@ before the policy began.
 | Parallel trends | +0.01 — correct |
 | Non-parallel trends | **+1.05** — an effect invented from nothing |
 
-> **The lesson:** DiD cannot tell a treatment effect apart from a trend
-> difference. It attributes the whole gap to the policy. Plotting
-> pre-trends helps, but it can never prove the trends would have stayed
-> parallel.
+> **The lesson:** in this two-period design, DiD cannot distinguish a
+> treatment effect from a difference in untreated growth. With multiple
+> pre-treatment periods, plotting pre-trends is a useful diagnostic,
+> but it cannot prove the counterfactual parallel trends assumption.
 
 ---
 
@@ -119,7 +136,7 @@ push themselves just above it — retaking a test, for example.
 | OLS | Nothing important omitted | No — must be argued |
 | 2SLS | Instrument is relevant | **Yes** — first-stage F |
 | 2SLS | Instrument satisfies exclusion | No — must be argued |
-| DiD | Parallel trends | Partly — pre-trends |
+| DiD | Parallel counterfactual trends | Not directly — pre-trends are a diagnostic when multiple pre-periods are available |
 | RDD | No precise manipulation | Partly — density at cutoff |
 
 Methods do not fail because the maths is wrong. They fail because the
